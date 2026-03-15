@@ -19,45 +19,26 @@
       width: 48px;
       background: #fff;
       border-right: 1px solid #e4e6ed;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 16px 0;
-      gap: 20px;
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      z-index: 10;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 16px 0; gap: 20px;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 10;
     }
     .sidebar .logo { width: 28px; height: 28px; margin-bottom: 8px; }
-    .sidebar .nav-icon {
-      width: 22px; height: 22px; color: #8b8fa3; cursor: pointer; transition: color .15s;
-    }
+    .sidebar .nav-icon { width: 22px; height: 22px; color: #8b8fa3; cursor: pointer; transition: color .15s; }
     .sidebar .nav-icon:hover { color: #2b2d42; }
     .sidebar .nav-icon.active { color: #1a73e8; }
     .sidebar .spacer { flex: 1; }
 
     .main {
-      margin-left: 48px;
-      flex: 1;
-      padding: 32px 48px 64px;
-      max-width: 860px;
-      margin-right: auto;
-      margin-left: auto;
-      padding-left: 48px;
+      flex: 1; padding: 32px 48px 64px;
+      max-width: 860px; margin: 0 auto; padding-left: 48px;
     }
-    @media (min-width: 960px) {
-      .main { margin-left: auto; padding-left: 96px; }
-    }
+    @media (min-width: 960px) { .main { margin-left: auto; padding-left: 96px; } }
 
     .integration-card {
-      background: #fff;
-      border: 1px solid #e4e6ed;
-      border-radius: 8px;
-      padding: 24px 28px;
-      margin-bottom: 24px;
-      display: flex;
-      gap: 28px;
-      align-items: flex-start;
+      background: #fff; border: 1px solid #e4e6ed; border-radius: 8px;
+      padding: 24px 28px; margin-bottom: 24px;
+      display: flex; gap: 28px; align-items: flex-start;
     }
     .integration-card .logo-block {
       flex-shrink: 0; width: 120px;
@@ -92,11 +73,8 @@
     .section-title { font-size: 18px; font-weight: 700; margin: 32px 0 18px; color: #2b2d42; }
 
     .api-card {
-      background: #fff;
-      border: 1px solid #e4e6ed;
-      border-radius: 8px;
-      padding: 24px 28px;
-      margin-bottom: 16px;
+      background: #fff; border: 1px solid #e4e6ed; border-radius: 8px;
+      padding: 24px 28px; margin-bottom: 16px;
       display: flex; gap: 24px; align-items: flex-start;
     }
     .api-card .illustration {
@@ -120,44 +98,16 @@
       display: flex; align-items: center; justify-content: center;
     }
     .illust-circle.blue { background: #e8f0fe; }
-    .illust-circle.green { background: #e6f7ed; }
-    .illust-circle.orange { background: #fef3e2; }
 
     .badge-new {
-      display: inline-block;
-      background: #1a73e8;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 3px;
-      letter-spacing: .4px;
-      margin-left: 8px;
-      vertical-align: middle;
-      position: relative;
-      top: -1px;
-    }
-    .badge-v5 {
-      display: inline-block;
-      background: #e8f0fe;
-      color: #1a73e8;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 3px;
-      letter-spacing: .4px;
-      margin-left: 6px;
-      vertical-align: middle;
-      position: relative;
-      top: -1px;
+      display: inline-block; background: #1a73e8; color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+      letter-spacing: .4px; margin-left: 8px; vertical-align: middle; position: relative; top: -1px;
     }
 
     .suppression-card {
-      background: #fff;
-      border: 1px solid #e4e6ed;
-      border-radius: 8px;
-      padding: 24px 28px;
-      display: flex; gap: 24px; align-items: flex-start;
+      background: #fff; border: 1px solid #e4e6ed; border-radius: 8px;
+      padding: 24px 28px; display: flex; gap: 24px; align-items: flex-start;
       margin-bottom: 16px;
     }
     .suppression-card .illustration {
@@ -174,10 +124,7 @@
 <body>
 
 <nav class="sidebar">
-  <svg class="logo" viewBox="0 0 28 28" fill="none">
-    <circle cx="14" cy="14" r="14" fill="#1a73e8"/>
-    <path d="M8 18c2-6 4-8 6-8s4 2 6 8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-  </svg>
+  <svg class="logo" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="#1a73e8"/><path d="M8 18c2-6 4-8 6-8s4 2 6 8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
   <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
   <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
   <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -190,7 +137,7 @@
 
 <div class="main">
 
-  <!-- HubSpot Integration Card -->
+  <!-- HubSpot -->
   <div class="integration-card">
     <div class="logo-block">
       <svg width="90" height="32" viewBox="0 0 90 32" fill="none">
@@ -205,9 +152,7 @@
       <div class="detail-row"><span class="label">HubSpot Enrichment:</span><span class="value off">OFF</span></div>
       <div class="card-footer">
         <a href="#" class="btn btn-primary">Manage</a>
-        <a href="#" class="card-link">View HubSpot integration manual
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg>
-        </a>
+        <a href="#" class="card-link">View HubSpot integration manual <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg></a>
       </div>
     </div>
   </div>
@@ -235,43 +180,13 @@
       <div class="status-row"><span class="label">New companies found recently:</span><span class="value">86</span></div>
       <div class="card-footer">
         <a href="#" class="btn btn-primary">Manage</a>
-        <a href="#" class="card-link">View documentation
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg>
-        </a>
+        <a href="#" class="card-link">View documentation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg></a>
       </div>
     </div>
   </div>
 
-  <!-- Signals API (existing V4 webhook) -->
+  <!-- ★ Unified Signals API card ★ -->
   <div class="api-card">
-    <div class="illustration">
-      <div class="illust-circle blue">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-          <path d="M6 8h20v16H6z" stroke="#1a73e8" stroke-width="1.6" fill="none" rx="2"/>
-          <path d="M6 12h20" stroke="#1a73e8" stroke-width="1.4"/>
-          <circle cx="10" cy="10" r="1.2" fill="#f9a825"/>
-          <circle cx="14" cy="10" r="1.2" fill="#0daa4e"/>
-          <circle cx="18" cy="10" r="1.2" fill="#e8710a"/>
-          <path d="M10 17l4-3 4 3 4-2" stroke="#1a73e8" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-    </div>
-    <div class="content">
-      <div class="card-title">Signals API</div>
-      <div class="status-row"><span class="label">Webhook status:</span><span class="value configured">Configured</span></div>
-      <div class="status-row"><span class="label">Subscribed domains:</span><span class="value">80</span></div>
-      <div class="status-row"><span class="label">Active signals:</span><span class="value">4</span></div>
-      <div class="card-footer">
-        <a href="#" class="btn btn-primary">Manage</a>
-        <a href="#" class="card-link">View Signals API manual
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ★ NEW — Sales Signals REST API (V5) ★ -->
-  <div class="api-card" style="border: 1px solid #c8ddf7;">
     <div class="illustration">
       <div class="illust-circle blue">
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
@@ -281,27 +196,18 @@
           <circle cx="9" cy="9" r="1" fill="#f9a825"/>
           <circle cx="12" cy="9" r="1" fill="#0daa4e"/>
           <circle cx="15" cy="9" r="1" fill="#e8710a"/>
-          <path d="M20 22h5" stroke="#1a73e8" stroke-width="1.3" stroke-linecap="round"/>
-          <path d="M20 19.5h3" stroke="#1a73e8" stroke-width="1.3" stroke-linecap="round"/>
-          <path d="M28 15l-3 2 3 2" stroke="#f9a825" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </div>
     </div>
     <div class="content">
-      <div class="card-title">Sales Signals REST API <span class="badge-new">NEW</span><span class="badge-v5">V5</span></div>
-      <p class="card-desc">Query historical sales signals for any company on demand</p>
-      <ul>
-        <li>Configure signal rules, then retrieve signal history with a single API call</li>
-        <li>No webhook setup or domain subscriptions required</li>
-        <li>Select exactly the signal types you need per request</li>
-        <li>Bulk query up to 100 domains at once</li>
-        <li>AI and MCP ready</li>
-      </ul>
+      <div class="card-title">Signals API <span class="badge-new">REST API — NEW</span></div>
+      <div class="status-row"><span class="label">Webhook status:</span><span class="value configured">Configured</span></div>
+      <div class="status-row"><span class="label">REST API:</span><span class="value configured">Active</span></div>
+      <div class="status-row"><span class="label">Active signal rules:</span><span class="value">5</span></div>
+      <div class="status-row"><span class="label">Subscribed domains (webhook):</span><span class="value">80</span></div>
       <div class="card-footer">
-        <a href="manage-signals-rest-api.html" class="btn btn-primary">Manage</a>
-        <a href="#" class="card-link">View documentation
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg>
-        </a>
+        <a href="manage-signals-api.html" class="btn btn-primary">Manage</a>
+        <a href="#" class="card-link">View Signals API documentation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg></a>
       </div>
     </div>
   </div>
@@ -326,18 +232,13 @@
         <li>Enrich results with verified emails, phone numbers, titles, and company details</li>
       </ul>
       <div class="card-footer">
-        <a href="#" class="btn btn-primary">API management
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h8v8M13 3L3 13"/></svg>
-        </a>
-        <a href="#" class="card-link">View documentation
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg>
-        </a>
+        <a href="#" class="btn btn-primary">API management <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h8v8M13 3L3 13"/></svg></a>
+        <a href="#" class="card-link">View documentation <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg></a>
       </div>
     </div>
   </div>
 
   <h2 class="section-title">Accounts Suppression Lists</h2>
-
   <div class="suppression-card">
     <div class="illustration">
       <div class="illust-circle" style="background:#f0f0f5;">
@@ -358,6 +259,5 @@
   </div>
 
 </div>
-
 </body>
 </html>

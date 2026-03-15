@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Signals API</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f6fa; color: #2b2d42; display: flex; min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 48px; background: #fff; border-right: 1px solid #e4e6ed;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 16px 0; gap: 20px;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 10;
+    }
+    .sidebar .logo { width: 28px; height: 28px; margin-bottom: 8px; }
+    .sidebar .nav-icon { width: 22px; height: 22px; color: #8b8fa3; cursor: pointer; transition: color .15s; }
+    .sidebar .nav-icon:hover { color: #2b2d42; }
+    .sidebar .nav-icon.active { color: #1a73e8; }
+    .sidebar .spacer { flex: 1; }
+
+    .main {
+      flex: 1; padding: 28px 48px 80px;
+      max-width: 860px; margin: 0 auto; padding-left: 48px;
+    }
+    @media (min-width: 960px) { .main { padding-left: 96px; } }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 13px; font-weight: 500; color: #1a73e8;
+      text-decoration: none; margin-bottom: 16px; transition: color .15s;
+    }
+    .back-link:hover { color: #1255b8; }
+    .back-link svg { width: 14px; height: 14px; }
+
+    .page-title { font-size: 22px; font-weight: 700; color: #2b2d42; margin-bottom: 28px; }
+
+    /* Cards */
+    .card {
+      background: #fff; border: 1px solid #e4e6ed; border-radius: 8px;
+      padding: 28px; margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; color: #2b2d42; }
+    .card-subtitle { font-size: 13px; color: #8b8fa3; margin-top: 3px; }
+
+    .card-link {
+      font-size: 13px; color: #1a73e8; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 4px; font-weight: 500;
+    }
+    .card-link:hover { color: #1255b8; text-decoration: underline; }
+    .card-link svg { width: 13px; height: 13px; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 32px 20px;
+    }
+    .empty-state-icon { margin-bottom: 16px; }
+    .empty-state-title { font-size: 14px; font-weight: 700; color: #2b2d42; margin-bottom: 6px; }
+    .empty-state-desc { font-size: 13px; color: #8b8fa3; line-height: 1.5; margin-bottom: 16px; }
+    .add-signals-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 13px; font-weight: 500; color: #1a73e8;
+      background: none; border: none; cursor: pointer; transition: color .15s;
+    }
+    .add-signals-link:hover { color: #1255b8; }
+    .add-signals-link svg { width: 14px; height: 14px; }
+
+    /* Subscribe domains */
+    .domain-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; font-size: 13.5px;
+    }
+    .domain-row .label { color: #5a5d72; }
+    .domain-row .value { color: #2b2d42; }
+    .domain-row .value a { color: #1a73e8; text-decoration: none; font-weight: 500; }
+    .domain-row .value a:hover { text-decoration: underline; }
+
+    /* Webhook table */
+    .webhook-table { width: 100%; border-collapse: collapse; }
+    .webhook-table thead th {
+      text-align: left; font-size: 12px; font-weight: 600; color: #8b8fa3;
+      text-transform: uppercase; letter-spacing: .3px;
+      padding: 0 12px 10px; border-bottom: 1px solid #e4e6ed;
+    }
+    .webhook-table thead th:first-child { padding-left: 0; }
+    .webhook-table tbody td {
+      padding: 12px; vertical-align: middle; border-bottom: 1px solid #f0f1f5;
+    }
+    .webhook-table tbody td:first-child { padding-left: 0; }
+
+    .input-url {
+      width: 100%; padding: 9px 12px; font-size: 13px; font-family: inherit;
+      border: 1px solid #d8dae5; border-radius: 6px; color: #2b2d42;
+      background: #fff; outline: none; transition: border-color .15s;
+    }
+    .input-url:focus { border-color: #1a73e8; }
+    .input-url::placeholder { color: #b0b3c6; }
+
+    .select-list {
+      width: 100%; padding: 9px 32px 9px 12px; font-size: 13px; font-family: inherit;
+      border: 1px solid #d8dae5; border-radius: 6px; color: #2b2d42;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' stroke='%238b8fa3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center;
+      appearance: none; outline: none; cursor: pointer; transition: border-color .15s;
+    }
+    .select-list:focus { border-color: #1a73e8; }
+
+    .select-small {
+      width: 64px; padding: 9px 28px 9px 12px; font-size: 13px; font-family: inherit;
+      border: 1px solid #d8dae5; border-radius: 6px; color: #2b2d42;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' stroke='%238b8fa3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+      appearance: none; outline: none; cursor: pointer;
+    }
+
+    .btn-test {
+      font-size: 13px; font-weight: 500; color: #1a73e8; background: none;
+      border: none; cursor: pointer; padding: 6px 10px; border-radius: 4px; transition: background .15s;
+    }
+    .btn-test:hover { background: #e8f0fe; }
+    .btn-delete {
+      background: none; border: none; cursor: pointer; color: #8b8fa3;
+      padding: 6px; border-radius: 4px; transition: color .15s, background .15s; vertical-align: middle;
+    }
+    .btn-delete:hover { color: #e04040; background: #fef0f0; }
+    .btn-delete svg { width: 16px; height: 16px; display: block; }
+
+    .add-row {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 13px; font-weight: 500; color: #1a73e8; background: none;
+      border: none; cursor: pointer; padding: 12px 0 0; transition: color .15s;
+    }
+    .add-row:hover { color: #1255b8; }
+    .add-row svg { width: 14px; height: 14px; }
+
+    /* Section divider */
+    .section-divider {
+      font-size: 15px; font-weight: 700; color: #2b2d42;
+      margin: 36px 0 8px; padding-bottom: 10px;
+      border-bottom: 2px solid #1a73e8;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .badge-new {
+      display: inline-block; background: #1a73e8; color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+      letter-spacing: .4px;
+    }
+    .badge-v5 {
+      display: inline-block; background: #e8f0fe; color: #1a73e8;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
+      letter-spacing: .4px;
+    }
+
+    /* Info banner */
+    .info-banner {
+      background: #e8f0fe; border: 1px solid #c8ddf7; border-radius: 8px;
+      padding: 14px 20px; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 13px; color: #2b2d42; line-height: 1.5;
+    }
+    .info-banner svg { flex-shrink: 0; width: 18px; height: 18px; color: #1a73e8; }
+    .info-banner a { color: #1a73e8; font-weight: 500; text-decoration: none; }
+    .info-banner a:hover { text-decoration: underline; }
+
+    /* Pricing card */
+    .pricing-card {
+      background: linear-gradient(135deg, #f8fbff 0%, #eef4fd 100%);
+      border: 1px solid #d4e2f4; border-radius: 8px;
+      padding: 24px; margin-bottom: 20px;
+      display: flex; gap: 20px; align-items: flex-start;
+    }
+    .pricing-icon {
+      flex-shrink: 0; width: 48px; height: 48px;
+      background: #fff; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 4px rgba(26,115,232,.1);
+    }
+    .pricing-icon svg { width: 24px; height: 24px; }
+    .pricing-body { flex: 1; }
+    .pricing-title { font-size: 14px; font-weight: 700; color: #2b2d42; margin-bottom: 4px; }
+    .pricing-desc { font-size: 13px; color: #5a5d72; line-height: 1.5; margin-bottom: 12px; }
+    .pricing-highlight {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid #d4e2f4; border-radius: 8px; padding: 8px 14px;
+    }
+    .pricing-badge {
+      background: #1a73e8; color: #fff; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px; letter-spacing: .3px;
+    }
+    .pricing-value { font-size: 18px; font-weight: 800; color: #2b2d42; }
+    .pricing-unit { font-size: 12px; font-weight: 400; color: #5a5d72; }
+
+    /* API Key */
+    .api-key-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+    .api-key-input {
+      flex: 1; padding: 9px 12px; font-size: 13px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      border: 1px solid #d8dae5; border-radius: 6px; color: #2b2d42;
+      background: #f8f9fb; outline: none; letter-spacing: .3px;
+    }
+    .btn-copy {
+      font-size: 13px; font-weight: 500; color: #1a73e8; background: none;
+      border: 1px solid #1a73e8; border-radius: 6px; padding: 8px 16px;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-copy:hover { background: #e8f0fe; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+    .stat-box { background: #f8f9fb; border-radius: 8px; padding: 14px; text-align: center; }
+    .stat-value { font-size: 22px; font-weight: 800; color: #2b2d42; }
+    .stat-label { font-size: 11px; color: #8b8fa3; margin-top: 3px; font-weight: 500; }
+    .stat-change { font-size: 11px; font-weight: 600; margin-top: 3px; }
+    .stat-change.up { color: #0daa4e; }
+
+    /* Quick start */
+    .code-block {
+      background: #1e1e2e; border-radius: 8px; padding: 16px 18px;
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 12px; color: #c8ccd4; line-height: 1.7;
+      overflow-x: auto; position: relative; margin-top: 12px;
+    }
+    .code-block .cb { color: #6c99bb; }
+    .code-block .cs { color: #98c379; }
+    .code-copy {
+      position: absolute; top: 8px; right: 8px;
+      background: #2d2d3d; border: 1px solid #444; color: #8b8fa3;
+      font-size: 11px; padding: 3px 9px; border-radius: 4px; cursor: pointer; font-family: inherit;
+    }
+    .code-copy:hover { color: #fff; }
+  </style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <svg class="logo" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="#1a73e8"/><path d="M8 18c2-6 4-8 6-8s4 2 6 8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 5h6"/></svg>
+  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0a3 3 0 11-6 0m6 0H9"/></svg>
+  <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  <div class="spacer"></div>
+  <svg class="nav-icon active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+</nav>
+
+<div class="main">
+
+  <a href="index.html" class="back-link">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 3L5 8l5 5"/></svg>
+    Back
+  </a>
+
+  <h1 class="page-title">Manage Signals API</h1>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- EXISTING WEBHOOK SECTIONS (matching V4 screenshot) -->
+  <!-- ═══════════════════════════════════════ -->
+
+  <!-- Set signals (empty state matching screenshot) -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Set signals</div>
+        <div class="card-subtitle">Define signals to get alerts on</div>
+      </div>
+    </div>
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+          <rect x="14" y="8" width="36" height="48" rx="4" stroke="#c8cdd8" stroke-width="1.6" fill="#f5f6fa"/>
+          <path d="M22 20h20M22 28h20M22 36h12" stroke="#d8dae5" stroke-width="1.4" stroke-linecap="round"/>
+          <rect x="20" y="14" width="24" height="6" rx="2" fill="#e4e6ed"/>
+          <circle cx="44" cy="44" r="10" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.4"/>
+          <path d="M41 44h6M44 41v6" stroke="#1a73e8" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="empty-state-title">Create which signals to monitor</div>
+      <div class="empty-state-desc">Get real-time alerts via API when the signals you created are<br>identified on your subscribed domains.</div>
+      <button class="add-signals-link">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+        Add signals
+      </button>
+    </div>
+  </div>
+
+  <!-- Subscribe domains -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Subscribe domains</div>
+        <div class="card-subtitle">Upload a csv with domains to track for signals</div>
+      </div>
+      <a href="#" class="card-link">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5v6"/></svg>
+        Manage domains
+      </a>
+    </div>
+    <div class="domain-row">
+      <span class="label">Last update 12/21/2025</span>
+      <span class="value"><a href="#">Get file</a></span>
+    </div>
+    <div class="domain-row" style="border-top:1px solid #f0f1f5; padding-top:10px;">
+      <span class="label"></span>
+      <span class="value" style="color:#5a5d72;">80/500,000 domains</span>
+    </div>
+  </div>
+
+  <!-- Webhook -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Webhook</div>
+        <div class="card-subtitle">Set up endpoints for signals notifications</div>
+      </div>
+    </div>
+    <table class="webhook-table">
+      <thead>
+        <tr>
+          <th style="width:45%">URL (1/5)</th>
+          <th style="width:30%">Signal type</th>
+          <th style="width:12%">Signals batch limit</th>
+          <th style="width:13%; text-align:right;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" class="input-url" value="https://hooks.slack.com/triggers/T038LJ..." /></td>
+          <td>
+            <select class="select-list">
+              <option selected>Intent</option>
+              <option>Traffic</option>
+              <option>News</option>
+              <option>Technology</option>
+              <option>Ad Networks</option>
+            </select>
+          </td>
+          <td>
+            <select class="select-small">
+              <option selected>1</option>
+              <option>5</option>
+              <option>10</option>
+              <option>50</option>
+            </select>
+          </td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="btn-test">Test</button>
+            <button class="btn-delete" title="Remove">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4h10M6 4V3a1 1 0 011-1h2a1 1 0 011 1v1M5 4v9a1 1 0 001 1h4a1 1 0 001-1V4"/></svg>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <button class="add-row">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+      Add another
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- NEW: REST API SECTION -->
+  <!-- ═══════════════════════════════════════ -->
+
+  <div class="section-divider">
+    REST API <span class="badge-new">NEW</span> <span class="badge-v5">V5</span>
+  </div>
+
+  <div class="info-banner">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="10" r="8"/>
+      <path d="M10 6.5v4M10 13.5v.01"/>
+    </svg>
+    <span>Query historical signal data for any domain on demand &mdash; no domain subscriptions or webhook setup needed. Signal rules configured above determine what signals are returned. <a href="#">Learn more &rarr;</a></span>
+  </div>
+
+  <!-- Pricing -->
+  <div class="pricing-card">
+    <div class="pricing-icon">
+      <svg viewBox="0 0 28 28" fill="none">
+        <circle cx="14" cy="14" r="10" stroke="#1a73e8" stroke-width="1.6" fill="none"/>
+        <path d="M14 8v2m0 8v2" stroke="#1a73e8" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M11 12.5c0-1.1.9-2 2-2h2.2c1.1 0 2 .9 2 2s-.9 2-2 2H12.8c-1.1 0-2 .9-2 2s.9 2 2 2H15c1.1 0 2-.9 2-2" stroke="#1a73e8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="pricing-body">
+      <div class="pricing-title">Data Credits</div>
+      <p class="pricing-desc">Each query costs <strong>1 DC per domain</strong>. Signal rules management and the describe endpoint are free.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div class="pricing-highlight">
+          <span class="pricing-badge">QUERY</span>
+          <span class="pricing-value">1 <span class="pricing-unit">DC / domain</span></span>
+        </div>
+        <div class="pricing-highlight">
+          <span class="pricing-badge" style="background:#0daa4e">FREE</span>
+          <span class="pricing-unit" style="font-size:13px; font-weight:600; color:#2b2d42">Rules & Describe</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Key -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">API Key</div>
+        <div class="card-subtitle">Single key for all V5 endpoints (query, bulk, describe)</div>
+      </div>
+    </div>
+    <div class="api-key-row">
+      <input type="text" class="api-key-input" value="sw_v5_a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6" readonly id="apiKey"/>
+      <button class="btn-copy" onclick="copyKey()">Copy</button>
+    </div>
+  </div>
+
+  <!-- Usage Stats -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">REST API Usage &mdash; Last 30 Days</div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-value">1,247</div>
+        <div class="stat-label">API Calls</div>
+        <div class="stat-change up">+18%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">892</div>
+        <div class="stat-label">Unique Domains</div>
+        <div class="stat-change up">+24%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">1,389</div>
+        <div class="stat-label">DCs Consumed</div>
+        <div class="stat-change up">+21%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">142</div>
+        <div class="stat-label">Bulk Requests</div>
+        <div class="stat-change up">+9%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Start -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Quick Start</div>
+        <div class="card-subtitle">Try the REST API with a cURL command</div>
+      </div>
+    </div>
+    <div class="code-block">
+      <button class="code-copy" onclick="copyCurl()">Copy</button>
+      <span class="cb">curl</span> --location <span class="cs">'https://api.similarweb.com/v5/sales-intelligence/signals/query?domain=shopify.com&signal_types=traffic,news,intent&start_date=2025-10-01&end_date=2025-12-31&country=us'</span> \<br>
+      &nbsp;&nbsp;--header <span class="cs">'api-key: YOUR_API_KEY'</span>
+    </div>
+    <div style="display:flex; gap:16px; margin-top:14px;">
+      <a href="#" class="card-link">View REST API documentation
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg>
+      </a>
+      <a href="#" class="card-link">API Explorer
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 3h8v8M13 3L3 13"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function copyKey() {
+    const input = document.getElementById('apiKey');
+    navigator.clipboard.writeText(input.value);
+    const btn = input.nextElementSibling;
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  }
+  function copyCurl() {
+    const cmd = "curl --location 'https://api.similarweb.com/v5/sales-intelligence/signals/query?domain=shopify.com&signal_types=traffic,news,intent&start_date=2025-10-01&end_date=2025-12-31&country=us' --header 'api-key: YOUR_API_KEY'";
+    navigator.clipboard.writeText(cmd);
+  }
+</script>
+
+</body>
+</html>
